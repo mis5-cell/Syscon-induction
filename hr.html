@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Induction tracking – HR</title>
+<style>
+:root{--navy:#12294a;--blue:#1f5fae;--orange:#e8751a;--bg:#f4f6fa;--ok:#1b8a4b;--bad:#c62f2f;--mut:#5d687c;--line:#dde3ee}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:#1d2433}
+header{background:var(--navy);color:#fff;padding:12px 20px;font-weight:800}header b{color:var(--orange)}
+main{max-width:1000px;margin:0 auto;padding:20px}
+h1{color:var(--navy);margin:4px 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}
+.big{font-size:30px;font-weight:800;color:var(--blue)}.grid span{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.bar{height:8px;background:#e6ecf7;border-radius:6px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--orange)}
+.bar.full i{background:var(--ok)}
+input{padding:10px 12px;border:2px solid var(--line);border-radius:10px;font:inherit;width:260px;max-width:100%}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.sec{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.err{color:var(--bad);font-weight:600;margin-top:8px}
+input.search{width:100%;margin-bottom:10px}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>syscon <b>wires</b> · Induction tracking (HR)</header>
+<main id="main"></main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=iso=>iso?new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—';
+let DATA=null;
+
+function loginView(msg){
+  $('main').innerHTML=`<div class="card"><h1>HR login</h1>
+  <form onsubmit="login(event)"><input id="pw" type="password" placeholder="HR password" autocomplete="current-password" autofocus>
+  <button class="btn" style="margin-left:6px">Open</button></form><div class="err" id="err">${esc(msg||'')}</div></div>`;
+}
+async function login(e){
+  e.preventDefault();
+  const r=await fetch('/hr/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok)load();else loginView(j.error||'Could not log in.');
+}
+async function load(){
+  const r=await fetch('/api/hr/rows');
+  if(r.status===401){loginView();return}
+  if(!r.ok){$('main').innerHTML='<div class="card">Could not load the list. Try again.</div>';return}
+  DATA=await r.json();draw();
+}
+function draw(){
+  const q=($('q')&&$('q').value||'').toLowerCase();
+  const all=DATA.rows,T=DATA.total;
+  const fin=all.filter(r=>r.count>=T).length;
+  const rows=all.filter(r=>!q||(r.name+' '+r.code).toLowerCase().includes(q));
+  const keep=document.activeElement&&document.activeElement.id==='q';
+  $('main').innerHTML=`<h1>Induction tracking</h1>
+  <div class="card"><div class="grid"><div><div class="big">${all.length}</div><span>joiners started</span></div>
+  <div><div class="big">${fin}</div><span>completed all ${T} modules</span></div>
+  <div><div class="big">${all.length-fin}</div><span>in progress</span></div></div></div>
+  <div class="card"><input class="search" id="q" placeholder="Search name or employee code" value="${esc(q)}" oninput="draw()">
+  <div class="scroll"><table><tr><th>Employee code</th><th>Name</th><th>Progress</th><th>Started</th><th>Last activity</th><th>Completed</th></tr>
+  ${rows.map(r=>`<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td>
+  <td>${r.count} / ${T}<div class="bar ${r.count>=T?'full':''}"><i style="width:${Math.round(r.count/T*100)}%"></i></div></td>
+  <td>${fmt(r.started)}</td><td>${fmt(r.updated)}</td><td>${r.completed_at?'✅ '+fmt(r.completed_at):'—'}</td></tr>`).join('')}
+  </table></div>${rows.length?'':'<p>No one to show yet.</p>'}</div>
+  <p><a class="btn sec" href="/hr/export.csv">Download CSV</a> <button class="btn sec" onclick="load()">Refresh</button>
+  <button class="btn sec" onclick="logout()">Log out</button></p>`;
+  if(keep){const el=$('q');el.focus();el.setSelectionRange(q.length,q.length)}
+}
+async function logout(){await fetch('/hr/logout',{method:'POST'});loginView()}
+load();
+</script>
+</body>
+</html>

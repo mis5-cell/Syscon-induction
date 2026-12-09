@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syscon Wires – New Joiner Induction</title>
+<style>
+:root{--navy:#12294a;--blue:#1f5fae;--orange:#e8751a;--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--mut:#5d687c;--ok:#1b8a4b;--bad:#c62f2f;--line:#dde3ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+button{font:inherit;cursor:pointer}
+header.top{background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20}
+header.top .logo{font-weight:800;letter-spacing:.5px}header.top .logo b{color:var(--orange)}
+.bar{flex:1;height:8px;background:#ffffff30;border-radius:6px;overflow:hidden;max-width:420px}
+.bar i{display:block;height:100%;background:var(--orange);width:0;transition:width .4s}
+header.top small{opacity:.85}
+#menuBtn{display:none;background:#ffffff22;color:#fff;border:0;border-radius:6px;padding:6px 10px}
+.layout{display:flex;max-width:1200px;margin:0 auto}
+nav#side{width:310px;flex:none;padding:16px;height:calc(100vh - 52px);position:sticky;top:52px;overflow:auto}
+nav .part{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--mut);margin:14px 0 4px;text-transform:uppercase}
+nav a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;cursor:pointer}
+nav a:hover{background:#e6ecf7}nav a.cur{background:var(--blue);color:#fff}
+nav a .st{width:20px;text-align:center;flex:none}
+nav a .mp{font-size:10px;background:var(--orange);color:#fff;border-radius:4px;padding:1px 5px;margin-left:auto;flex:none}
+main{flex:1;padding:20px 24px 80px;min-width:0}
+.kicker{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--orange);text-transform:uppercase}
+h1{font-size:30px;margin:4px 0 14px;color:var(--navy)}
+h2{font-size:18px;margin:0 0 8px;color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.sub{font-size:12px;color:var(--mut);font-weight:700;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:#f0f4fb;border-radius:12px;padding:12px}
+.tile .e{font-size:26px}.tile b{display:block;color:var(--navy)}.tile span{font-size:13px;color:var(--mut)}
+.stat{text-align:center}.stat .big{font-size:28px;font-weight:800;color:var(--blue)}.stat span{font-size:13px;color:var(--mut)}
+.note{background:#fff6ec;border-left:4px solid var(--orange);padding:10px 14px;border-radius:8px;font-size:14px;margin-top:10px}
+.good{background:#eaf7ef;border-left:4px solid var(--ok);padding:10px 14px;border-radius:8px;font-size:14px}
+.warn{background:#fdeeee;border-left:4px solid var(--bad);padding:10px 14px;border-radius:8px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+td:first-child{font-weight:600;color:var(--navy);width:32%}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:8px 8px 8px 46px;margin-bottom:6px;background:#f0f4fb;border-radius:10px}
+.steps li:before{content:counter(s);position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;text-align:center;line-height:26px;font-weight:700;font-size:13px}
+.steps li small{display:block;color:var(--mut)}
+.pass{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pass span{background:var(--blue);color:#fff;padding:4px 10px;border-radius:20px;font-size:14px}.pass em{color:var(--mut);font-style:normal}
+.days{display:flex;gap:6px;margin:8px 0}.days div{flex:1;text-align:center;padding:8px 2px;border-radius:8px;font-size:13px;background:#eef1f6}.days .l{background:#cfe0f7}.days .c{background:#fbd9b4}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.vid{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+label.chk{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:14px;cursor:pointer}label.chk input{width:20px;height:20px}
+.quiz .q{margin:14px 0}.quiz .q p{font-weight:600;margin:0 0 6px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:6px}
+.opt:hover{border-color:var(--blue)}.opt.sel{border-color:var(--blue);background:#eaf1fc}
+.opt.right{border-color:var(--ok);background:#eaf7ef}.opt.wrong{border-color:var(--bad);background:#fdeeee}
+.btn{background:var(--orange);color:#fff;border:0;border-radius:10px;padding:10px 20px;font-weight:700}
+.btn.sec{background:#fff;color:var(--blue);border:2px solid var(--blue)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.res{margin-top:10px;font-weight:600}
+.welcome{max-width:560px;margin:40px auto;background:#fff;border-radius:16px;padding:30px;border:1px solid var(--line)}
+.welcome input{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font:inherit;margin:6px 0 14px}
+.cert{border:6px double var(--navy);padding:34px;text-align:center;background:#fff;border-radius:6px}
+.cert h1{font-size:34px}.cert .nm{font-size:28px;font-weight:700;color:var(--blue);border-bottom:2px solid var(--line);display:inline-block;padding:0 24px;margin:8px 0}
+.mod-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}
+.mod-list span{background:#eaf7ef;color:var(--ok);padding:2px 8px;border-radius:12px;font-size:12px}
+.sign{display:flex;justify-content:space-between;margin-top:40px;font-size:13px;color:var(--mut)}.sign div{border-top:1px solid var(--mut);padding-top:4px;width:40%}
+@media (max-width:860px){
+ #menuBtn{display:block}
+ nav#side{position:fixed;left:0;top:52px;bottom:0;height:auto;background:#fff;z-index:15;transform:translateX(-100%);transition:transform .25s;box-shadow:2px 0 12px #0003;width:290px}
+ nav#side.open{transform:none}
+ main{padding:16px 14px 80px}h1{font-size:24px}.two{grid-template-columns:1fr}
+ header.top small{display:none}
+}
+@media print{header.top,nav,.foot,.noprint{display:none!important}body{background:#fff}main{padding:0}.layout{display:block}}
+</style>
+</head>
+<body>
+<header class="top">
+ <button id="menuBtn" aria-label="Menu">☰</button>
+ <div class="logo">syscon <b>wires</b></div>
+ <div class="bar"><i id="barFill"></i></div>
+ <small id="barTxt"></small>
+</header>
+<div class="layout">
+ <nav id="side"></nav>
+ <main id="main"></main>
+</div>
+
+<script>
+/* ---------- COURSE CONTENT ---------- */
+const T=(rows)=>'<table>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+'</table>';
+const G=(items)=>'<div class="grid">'+items.map(i=>`<div class="tile"><div class="e">${i[0]}</div><b>${i[1]}</b><span>${i[2]}</span></div>`).join('')+'</div>';
+const C=(sub,h,body)=>({sub,h,body});
+
+const PARTS=["Hear it from us","Meet Syscon","How CHQ wire is made","How we work","Your working life","The full picture"];
+
+const MODULES=[
+{n:1,part:0,title:"Cultural Alignment — Part 1",video:"JqzvWgORUc8",
+ intro:"Start here. In this session we explain who we are, how we think and what we expect from each other. Watch the full video — it sets the tone for everything that follows."},
+{n:2,part:0,title:"Cultural Alignment — Part 2",video:"CGDvtckv8XM",
+ intro:"The second half of the session. Watch it through to the end, then continue to Meet Syscon."},
+
+{n:3,part:1,title:"Who we are",cards:[
+ C("1 / 3","Syscon Wires",`<p>Syscon Wires is the brand of <b>Systematic Wires Pvt. Ltd.</b> We make high-quality CHQ (cold heading quality) and alloy steel wire — the wire that becomes bolts, screws, nuts and bearing parts.</p>
+ <div class="grid"><div class="stat"><div class="big">2005</div><span>the year we started</span></div><div class="stat"><div class="big">36,000</div><span>MT a year plant capacity</span></div><div class="stat"><div class="big">2.5–30</div><span>mm wire we can draw</span></div><div class="stat"><div class="big">~150</div><span>people across plant and HO</span></div></div>
+ <p>Within a short time of starting, Syscon became one of the major players in the CHQ wire segment — known for quality product at a competitive price, modern technology and a commitment to excellence.</p>`),
+ C("2 / 3","Where we are",G([["🏭","Khopoli works","Village Dheku, Khalapur, Raigad. Our wire drawing plant: processing, testing and dispatch."],["🏢","Head office","Peninsula Business Park, Lower Parel, Mumbai. Management, sales, accounts, purchase."]])+`<p>Most of our team works at Khopoli. Office teams at both locations work closely with the plant every day.</p>`),
+ C("3 / 3","Where we are going",`<div class="stat"><div class="big">1,00,000 MT</div><span>production per year — our target for the next 10 years</span></div><p>That is almost three times today's capacity. Getting there needs more machines, more customers — and above all, more capable people. You are joining at the start of that journey.</p>`)],
+ quiz:[{q:"Syscon Wires is the brand of which company?",o:["Systematic Wires Pvt. Ltd.","Syscon Steel Ltd.","Khopoli Wires Pvt. Ltd."],a:0},{q:"What is our production target for the next 10 years?",o:["36,000 MT a year","1,00,000 MT a year","10,000 MT a year"],a:1}]},
+
+{n:4,part:1,title:"Our plant and facilities",cards:[
+ C("1 / 4","Built for CHQ wire",G([["🧲","Low carbon, high carbon & alloy steel","One plant for every family of CHQ wire"],["➡","Straight-line drawing machines","Technologically advanced, for precise size and surface"],["🔥","Online and batch annealing","To make the wire soft and formable"],["🧪","Fully equipped testing lab","Product-wise testing by trained lab technicians"],["👷","Expert people","Engineers, metallurgists and wire & steel specialists"]])),
+ C("2 / 4","First in India: hydrogen annealing",`<p>Syscon was the <b>first in the Indian wire industry</b> to bring in H₂ (hydrogen) spheroidise annealing — an <b>EBNER bell furnace from Austria</b>.</p><ul><li>Fully automatic</li><li>Absolutely clean surface</li><li>Zero decarb — meets the most stringent norms</li><li>95% and above spheroidisation, uniform grain size</li></ul>`),
+ C("3 / 4","Clean wire starts with pickling",`<p><b>Pickling</b> removes the oxide layer (scale). A <b>phosphate coating</b> then carries lubricant into the die, so the wire draws smoothly — and later helps our customers form it.</p>`),
+ C("4 / 4","Quality you can certify",`<p>Our quality system is <b>ISO 9001 certified</b>. We inspect at three levels:</p><ol class="steps"><li><b>Raw material</b><small>every incoming rod coil</small></li><li><b>In-process</b><small>during drawing and annealing</small></li><li><b>Finished goods</b><small>before any coil is dispatched</small></li></ol>`)],
+ quiz:[{q:"What was Syscon the first in the Indian wire industry to introduce?",o:["Hydrogen (H₂) spheroidise annealing","Wire rod rolling","Solar-powered drawing"],a:0},{q:"At how many stages do we inspect material?",o:["Only before dispatch","Raw material, in-process and finished goods","Only when a customer complains"],a:1}]},
+
+{n:5,part:2,title:"What CHQ wire is and where it goes",cards:[
+ C("1 / 3","Cold heading, in one picture",`<p><b>Cold heading</b> means forming a part — like the head of a bolt — by striking the wire hard in a die, at room temperature, without heating it.</p><div class="steps"><li>A piece of our wire</li><li>One blow — the end swells</li><li>A bolt head, in a split second</li></div><div class="note">The steel is squeezed to several times its width in a fraction of a second. If the wire has a hidden defect or is too hard, the head cracks. CHQ wire is wire made good enough to survive that.</div>`),
+ C("2 / 3","Where our wire ends up",G([["🚗","Cars & trucks","Wheel bolts, engine, chassis and suspension bolts"],["🏍","Two-wheelers","Engine and frame fasteners"],["⚙","Bearings","Balls and rollers from bearing-steel wire"],["🏗","Construction","Structural bolts, anchors, infrastructure"],["🚆","Railways & wind","Track fasteners, tower bolts"],["🔧","Machinery & appliances","Screws, nuts, rivets, pins"]])+`<p>Next time you see a car wheel, look at the bolts holding it on. That is the kind of part our wire becomes.</p>`),
+ C("3 / 3","Why it matters",`<p><b>1 coil → thousands of parts.</b> One 2-tonne coil can become tens of thousands of bolts, or lakhs of small screws.</p><div class="warn">A single bad coil can mean thousands of cracked parts at the customer — or worse, a part that fails in a car. That is why every person at Syscon, in every department, is part of quality.</div>`)],
+ quiz:[{q:"What does 'cold heading' mean?",o:["Forming a part by striking wire in a die at room temperature","Cooling wire in water after drawing","Hammering the wire while red-hot"],a:0},{q:"What happens if CHQ wire is too hard or has a defect?",o:["Nothing — the customer will fix it","The head can crack during forming","The bolt becomes stronger"],a:1}]},
+
+{n:6,part:2,title:"Our raw material (RM)",cards:[
+ C("1 / 3","It starts as wire rod",`<p>Our raw material — RM — is <b>hot-rolled steel wire rod</b>, bought in coils from steel mills.</p>`+T([["Weight","About 1.5–2.5 tonnes per coil"],["Surface","Covered in mill scale (iron oxide)"],["State","Too rough, too imprecise and too hard to cold head directly"],["Our job","Turn it into precise, clean, soft CHQ wire"]])+`<div class="note">In HR forms, "RM" also means your <b>Reporting Manager</b>. On the shop floor it usually means raw material.</div>`),
+ C("2 / 3","Grades: the recipe of the steel",`<p>A grade is the steel's chemical recipe — how much carbon, manganese, chromium, boron and so on. The grade decides how strong the final part can be.</p>`+G([["•","Low carbon","e.g. 1010, 1018 — screws, rivets, everyday fasteners"],["•","Medium / high carbon","e.g. 1035, 1045 — stronger bolts"],["•","Boron steel","e.g. 10B21, 15B25 — high-strength bolts at lower cost"],["•","Alloy steel","e.g. SCM435, 41Cr4 — critical automotive bolts"],["•","Bearing steel","e.g. 52100 / 100Cr6 — bearing balls and rollers"]])+`<p>The exact grade is always set by the customer's specification.</p>`),
+ C("3 / 3","Every coil has an identity",`<p>An example coil tag:</p>`+T([["GRADE","10B21"],["HEAT NO.","H24-1187"],["SIZE","11.0 mm"],["WEIGHT","2,050 kg"]])+`<p>The <b>heat number</b> is the steel mill's batch number. Every rod coil arrives with a <b>Mill Test Certificate (MTC)</b> showing the chemistry and properties of that heat.</p><p>The heat number follows the coil through every step at Syscon — so we can always trace a finished coil back to the exact steel it came from.</p>`)],
+ quiz:[{q:"What is our main raw material?",o:["Hot-rolled steel wire rod","Scrap metal","Finished bolts"],a:0},{q:"What does a heat number tell us?",o:["The temperature of the furnace","The steel mill's batch the coil came from","The coil's weight"],a:1}]},
+
+{n:7,part:2,title:"Wire drawing",cards:[
+ C("1 / 3","Pulled, not pushed",`<p>Drawing makes wire thinner by <b>pulling</b> it through a hole in a very hard die (tungsten carbide) that is slightly smaller than the wire. The wire is gripped and pulled by a rotating block. The die squeezes it to a smaller, exact size.</p><p style="text-align:center;font-size:18px"><b>12.0 mm</b> wire in → [ carbide die ] → <b>11.0 mm</b> wire out &nbsp;➜ PULLED</p>`),
+ C("2 / 3","A little at a time",`<p>Each die reduces the wire only a little — roughly <b>15–25% of its area</b>. To go from thick to thin, the wire passes through several dies in a row on a straight-line drawing machine.</p><p style="text-align:center;font-size:17px"><b>12.0 → 11.0 → 10.2 → 9.5 → 9.0</b> mm <br><small>Example: 12.0 → 9.0 mm in four passes</small></p>`+G([["💧","Lubricant","Lubricant powder in the die box + the coating on the wire keep friction low"],["❄","Cooling","Drawing creates heat; blocks and dies are water-cooled"],["📏","Precision","Size held to fractions of a millimetre, checked by micrometer"]])),
+ C("3 / 3","Drawing makes wire harder",`<div class="two"><div class="good"><b>✓ Good</b><br>Drawing gives exact size, good roundness and a smooth surface.</div><div class="warn"><b>✕ But…</b><br>Every pass also makes the steel harder and less ductile ("work hardening"). Hard wire cracks when it is cold headed.</div></div><p>That is why CHQ wire is annealed: drawing gets the size, annealing brings back the softness. Next module.</p>`)],
+ quiz:[{q:"How is wire made thinner in drawing?",o:["It is pulled through a smaller die","It is hammered flat","It is melted and recast"],a:0},{q:"What does drawing do to the steel besides making it thinner?",o:["Makes it softer","Makes it harder (work hardening)","Changes its grade"],a:1}]},
+
+{n:8,part:2,title:"Annealing: why and how",cards:[
+ C("1 / 3","Why we anneal",`<p>Steel straight from the mill — or after drawing — has a structure of hard, thin <b>plates of carbide</b>. Strike it in a heading die and it can crack.</p><div class="two"><div class="warn"><b>Before: hard plates</b><br>cracks when headed</div><div class="good"><b>After: soft spheres</b><br>flows into shape</div></div><p><b>Spheroidise annealing (SA)</b> turns those plates into tiny round spheres in soft steel. Now the steel flows into a bolt head without cracking — and the customer's dies last longer.</p>`),
+ C("2 / 3","How we anneal",`<p>A typical cycle runs at about <b>700–760 °C</b>:</p><ol class="steps"><li><b>Heat</b></li><li><b>Soak (many hours)</b><small>carbides turn into spheres</small></li><li><b>Slow cool</b></li></ol>`+G([["🔔","Bell furnace","Coils are stacked, covered by a bell, then heated"],["⏱","Long cycle","Heat, soak and slow cool together take many hours"],["🫧","Protective gas","Hydrogen keeps air out: clean surface, no scale, no decarb"]])),
+ C("3 / 3","Soft for us, strong for the driver",`<p><b>Decarb (decarburisation)</b> is loss of carbon at the wire surface during heating. That surface cannot harden properly later — a serious defect. Our hydrogen furnace is designed to keep decarb at zero.</p><ol class="steps"><li><b>We anneal the wire soft</b><small>so the customer can cold head it without cracks — Syscon</small></li><li><b>Customer forms the part</b><small>head, flange, threads — all at room temperature</small></li><li><b>Customer hardens the part</b><small>heat treatment gives the finished bolt its full strength</small></li></ol>`)],
+ quiz:[{q:"Why do we spheroidise-anneal CHQ wire?",o:["To make it soft enough to form without cracking","To make it shiny","To make it heavier"],a:0},{q:"What is decarb?",o:["A type of coating","Loss of carbon at the surface during heating","A drawing machine part"],a:1}]},
+
+{n:9,part:2,title:"The full route, step by step",cards:[
+ C("1 / 2","From rod to finished coil",`<p>A typical route for spheroidise-annealed CHQ wire. Your job is one link in this chain.</p><ol class="steps">
+ <li><b>Rod receipt & inspection</b><small>Check weight, grade, heat number and MTC; tag every coil</small></li>
+ <li><b>Pickling</b><small>Acid removes mill scale; then rinse → clean surface</small></li>
+ <li><b>Coating</b><small>Phosphate or lime layer to carry lubricant → ready to draw</small></li>
+ <li><b>Drawing</b><small>Pulled through dies to an intermediate size (size ↓ hardness ↑)</small></li>
+ <li><b>Spheroidise annealing</b><small>Long cycle in the bell furnace → soft again</small></li>
+ <li><b>Re-pickle & coat</b><small>Fresh clean surface and coating → ready to finish</small></li>
+ <li><b>Finish drawing</b><small>A light final pass for exact size and surface → final size</small></li>
+ <li><b>Testing & QC</b><small>Size, ovality, tensile, hardness, surface, structure, decarb → release</small></li>
+ <li><b>Packing & dispatch</b><small>Tag, pack, load with our test certificate (TC) → to customer</small></li></ol>
+ <div class="note">Routes vary by grade and customer: some wire is annealed twice, some is supplied drawn only, and sometimes annealing comes before drawing.</div>`),
+ C("2 / 2","Words you will hear",T([["CHQ","Cold heading quality wire"],["RM","Raw material (wire rod) — or Reporting Manager in HR"],["Heat no.","The steel mill's batch number"],["MTC / TC","Mill test certificate / our test certificate"],["SA / SAP","Spheroidise annealing (process)"],["Decarb","Loss of carbon at the surface"],["Ovality","How far the wire is from perfectly round"],["Tensile / UTS","Force needed to break the wire"],["Hardness","Resistance to indentation — lower is softer"],["Reduction","How much area a drawing pass removes"],["FG","Finished goods, ready for dispatch"],["Job work","Processing a customer's own material for a charge"]]))],
+ quiz:[{q:"What comes straight after drawing in the typical SA route?",o:["Packing","Spheroidise annealing","Rod receipt"],a:1},{q:"What is 'FG'?",o:["Finished goods ready for dispatch","Furnace gas","Final grade"],a:0}]},
+
+{n:10,part:2,title:"Case study: a car wheel bolt",cards:[
+ C("1 / 4","Meet the wheel bolt",`<p>Four or five of these hold each wheel on a car. If one fails at highway speed, the wheel can come off. So it must be very strong — and never crack.</p>`+G([["🛞","Job","Clamp the wheel to the hub through potholes, braking and heat"],["💪","Strength","Typically property class 10.9 — about 1,000 N/mm² tensile"],["🔢","Volume","Millions made every year, each one identical"]])),
+ C("2 / 4","How it is made — from our wire",`<ol class="steps"><li><b>Wire coil</b><small>from Syscon</small></li><li><b>Straighten & cut</b><small>a short blank</small></li><li><b>Upset</b><small>squeeze one end</small></li><li><b>Form head and flange</b></li><li><b>Trim the hex</b></li><li><b>Roll threads</b><small>no cutting</small></li><li><b>Harden & temper</b><small>reach strength (10.9)</small></li><li><b>Coat & inspect</b><small>ready to fit</small></li></ol><p>Steps 2–5 happen on one multi-station cold-heading machine, making a bolt every split second — all at room temperature, from a coil of our wire.</p>`),
+ C("3 / 4","Why make it from wire, not cut from a bar?",`<div class="two"><div class="warn"><b>Machined from bar</b><ul><li>A big share of the steel ends up as chips</li><li>Minutes per bolt</li><li>Grain lines are cut through — a weak point under the head</li></ul></div><div class="good"><b>Cold-headed from wire</b><ul><li>Almost no waste</li><li>Many bolts per minute</li><li>Grain flows around the head — stronger, longer fatigue life</li></ul></div></div><p>Like the grain in wood: you want it to follow the shape, not be cut across.</p>`),
+ C("4 / 4","Why this grade, and why annealed",T([["Strength needed","Class 10.9 after the customer's heat treatment"],["Typical grade","Boron steel (e.g. 10B21, 10B38) or chromium-molybdenum alloy (e.g. SCM435)"],["Why boron / alloy","These elements let the bolt harden all the way through in heat treatment"],["Why annealed","As-rolled, it is too hard to head — SA makes it soft so the head and flange form without cracking"],["Why zero decarb","A carbon-poor skin would not harden — the threads could fail"],["Why tight size","The machine cuts blanks by length; the wrong diameter means the wrong head volume"]])+`<div class="good">So when we get grade, annealing, surface and size right, a car is safer. That is the real product we make.</div>`)],
+ quiz:[{q:"Why are wheel bolts cold-headed from wire instead of machined from bar?",o:["Less waste, faster, and grain flows around the head making it stronger","Because wire is cheaper to paint","No reason — both are the same"],a:0},{q:"Why must the wire be annealed before heading the wheel bolt?",o:["To make it soft enough to form the head without cracking","To give it its final 10.9 strength","To remove the threads"],a:0},{q:"Why is zero decarb important for a wheel bolt?",o:["It changes the colour","A carbon-poor skin won't harden, so threads could fail","It makes the bolt lighter"],a:1}]},
+
+{n:11,part:2,title:"Quality and traceability",must:1,cards:[
+ C("1 / 2","Defects to watch for",G([["〰","Surface defects","Seams, laps, scratches, die marks, pitting"],["⭕","Size & ovality","Out of tolerance or not round"],["🟤","Rust / damaged coating","From water, handling or storage"],["🌡","Wrong hardness / decarb","Annealing not right"],["🌀","Bad winding","Tangled or loose coils"],["🏷","Tag problems","Missing, wrong or unreadable tags"]])),
+ C("2 / 2","Five traceability rules",`<ol class="steps"><li><b>Never remove or swap a tag</b><small>Every coil carries its tag with heat number and details.</small></li><li><b>Never mix heats, grades or customers</b><small>Even if the size looks the same.</small></li><li><b>Record honestly, at the time</b><small>Readings, weights and times — what really happened.</small></li><li><b>Doubtful material goes on hold</b><small>To the marked hold area with a red tag. Then inform your supervisor.</small></li><li><b>Keep job-work material separate</b><small>It belongs to the customer and is always tagged separately.</small></li></ol><div class="note">Not sure a coil is right? <b>Stop and ask.</b> Holding a coil costs minutes. Sending a bad one can cost a customer.</div>`)],
+ quiz:[{q:"A coil's tag is missing. What do you do?",o:["Copy the tag from the next coil","Hold the coil and inform your supervisor","Send it on — QC will check later"],a:1},{q:"Two coils of different heats are kept together. Is that okay?",o:["Yes, if same size","No — heats must never be mixed","Yes, if same customer"],a:1},{q:"Where does doubtful material go?",o:["Back into production","The scrap bin","The marked hold area with a red tag"],a:2}]},
+
+{n:12,part:3,title:"The Syscon values",must:1,cards:[
+ C("1 / 8","Why values?",G([["🤝","We hire for them","These are the characteristics we look for when we hire."],["🧭","We work by them","They are our guiding principles in day-to-day work."],["⭐","We reward them","We value people who show these behaviours."]])+`<p>Six values. Learn them — they come up in your probation reviews.</p>`),
+ C("Value 1 of 6","Always tell the truth",`<p><i>Mistakes are acceptable. Lying is not.</i></p><p>Honesty is our most important criterion. Report the right facts, no matter the consequences. If you don't know something, say so and take time to find out.</p><div class="warn">Manipulating data, reports or test records, or leaking confidential company data, is dishonesty — and dishonesty is not tolerated.</div>`),
+ C("Value 2 of 6","Start with the customer",`<p><i>Exceeding customer needs brings us joy.</i></p><p>We look for ways to win the customer's heart and go out of our way to delight them. We seek customers who bring meaningful business and treat us as long-term partners.</p>`),
+ C("Value 3 of 6","Own our work",`<p><i>Do work you'll be proud to have your fingerprints on.</i></p><p>Step into the owner's shoes every morning. Give your job full passion and effort, and own its outcomes. Whenever you leave Syscon, you should have transformed your mindset, motivation and abilities for life.</p>`),
+ C("Value 4 of 6","Move with speed and flexibility",`<p><i>Failures are welcome. Passiveness is not.</i></p><p>We are change makers who believe in action. We adapt quickly to a changing world, learn from the past without living in it, and plan for the future — as mature adults.</p>`),
+ C("Value 5 of 6","Build a winning team",`<p><i>We are a sports team, not a family.</i></p><p>We treat each other with respect and watch out for one another. We train and coach each other for the big day. We aim to be a team of A+ players — there is no room for mediocre work.</p>`),
+ C("Value 6 of 6","Act in the best interest of Syscon",`<p><i>When in doubt, do what is best for the company.</i></p><p>No one is bigger than the company. We want you to feel free and empowered to make decisions. If everyone does this, we need fewer rules, fewer policies and less supervision.</p>`),
+ C("8 / 8","We have a policy, not a police",`<p>“The more we grow, the fewer rules we should have.”</p>`+G([["🏢","Responsible","Treat company resources as your own."],["🧑‍💼","Mature adults","Nobody reminds you that work is pending — you judge it yourself."],["⚡","Forward thinkers","Don't wait to be told what to do next. Plan ahead."]]))],
+ quiz:[{q:"A test reading is slightly out of limit. What is the Syscon way?",o:["Adjust the number so the coil passes","Record the real reading and inform your supervisor","Skip recording it"],a:1},{q:"Which statement matches 'Build a winning team'?",o:["We are a family, so performance doesn't matter","We are a sports team: respect each other and aim to be A+ players","Everyone works alone"],a:1},{q:"You tried a new idea and it failed. How does Syscon see this?",o:["Failures are welcome; passiveness is not","You will be punished","Never try anything new"],a:0},{q:"When in doubt, what should guide your decision?",o:["What is easiest for me","What is best for the company","Wait until someone tells you"],a:1}]},
+
+{n:13,part:3,title:"Ground rules",must:1,cards:[
+ C("1 / 3","Rules 1–5",`<ol class="steps"><li><b>Protect the company's legality</b><small>Follow all environmental, safety and fair-dealing laws. Be ethical with company finances, products, partners and public image.</small></li><li><b>No discrimination or harassment</b><small>Never on the basis of position, gender, caste, race or religion.</small></li><li><b>Keep your salary private</b><small>Do not discuss your salary details with anyone.</small></li><li><b>Use company property with care</b><small>Equipment, trademarks, information and reports are for your job only. Protect them from damage or theft.</small></li><li><b>Follow the dress code + safety gear</b><small>See the next section.</small></li></ol>`),
+ C("2 / 3","Dress code",G([["👔","Staff — men","Formal trousers, shirt and shoes on working days, plus safety gear in the plant."],["🥻","Staff — women","Indian or formal wear, plus safety gear in the plant."],["🦺","Blue collar","Company uniform with safety shoes, helmet, gloves, mask and goggles as required."],["🚫","Not allowed","Shorts, chappals and open footwear on working days."]])),
+ C("3 / 3","Rules 6–9",`<ol class="steps" style="counter-reset:s 5"><li><b>No gifts, bribes or favours</b><small>Never accept gifts from clients or partners. Never share company information with competitors, directly or indirectly.</small></li><li><b>Be punctual</b><small>Follow your schedule. If you will be late or absent, call your reporting manager in advance.</small></li><li><b>No conflict of interest</b><small>Never outsource your company work to a third party. Limit phone use at work; no phones on the shop floor.</small></li><li><b>Zero tolerance</b><small>No alcohol, drugs or tobacco — never report to work under their influence or carry them.</small></li></ol>`)],
+ quiz:[{q:"A transporter offers you a gift to load his truck first. What do you do?",o:["Accept — it's small","Politely refuse and inform your manager","Accept and share with the team"],a:1},{q:"A colleague asks how much you earn. What does the ground rule say?",o:["Tell them","Salary details are not discussed with anyone","Post it on the notice board"],a:1},{q:"Which footwear is NOT allowed on working days?",o:["Safety shoes","Formal shoes","Chappals and open footwear"],a:2},{q:"You will be late tomorrow. What should you do?",o:["Inform your reporting manager on call in advance","Just come late","Tell a colleague after you arrive"],a:0}]},
+
+{n:14,part:3,title:"Safety basics",must:1,cards:[
+ C("1 / 5","Your protective equipment",G([["🥾","Safety shoes","Steel toe, always on the shop floor"],["⛑","Helmet","Crane and coil-handling areas"],["🧤","Gloves","Wire ends are sharp and can whip back"],["🥽","Goggles","Drawing, pickling, grinding"],["🎧","Ear protection","High-noise areas"],["🦺","Acid PPE","Apron, gloves and face shield in pickling"]])+`<div class="warn"><b>No PPE, no work.</b> If yours is damaged or missing, get a replacement before you start.</div>`),
+ C("2 / 5","Know the hazards",G([["🏗","Suspended loads","Never stand or walk under a load on a crane. Only trained people operate cranes and forklifts."],["⚙","Rotating machines","No loose clothes, chains or open hair. Never remove guards or reach into a running machine."],["〰","Wire under tension","A broken or cut wire can whip back. Stand aside; wear gloves and goggles."],["🧪","Acid","Burns skin and eyes. Never add water to acid. Know where the eyewash and shower are."],["🔥","Hot coils & furnace","Coils stay hot for hours after annealing. Don't touch; keep clear."],["🚜","Forklifts & trucks","Use marked walkways. Make eye contact with the driver before crossing."]])),
+ C("3 / 5","Lock out before you touch a machine",`<p>Only trained and authorised people do maintenance.</p><ol class="steps"><li><b>Inform</b><small>Tell the operator and supervisor</small></li><li><b>Switch off & isolate</b><small>Cut power at the isolator</small></li><li><b>Lock & tag</b><small>Put your own lock and tag on it</small></li><li><b>Test</b><small>Try to start it — confirm it is dead</small></li><li><b>Work, then remove your own lock</b><small>Only you remove your lock, when finished</small></li></ol>`),
+ C("4 / 5","Fire and emergencies",`<p>Using an extinguisher — remember <b>PASS</b>:</p><div class="pass"><span>P — Pull the pin</span><span>A — Aim at the base of the fire</span><span>S — Squeeze the handle</span><span>S — Sweep side to side</span></div><div class="note"><b>On the alarm:</b> stop, switch off if safe, walk to the assembly point. Don't run; don't go back for belongings.</div><p>Your supervisor will show you exits, extinguishers, first aid and eyewash on day one.</p><div class="warn"><b>Report every injury and near-miss.</b> A near-miss today is an accident tomorrow.</div>`),
+ C("5 / 5","Safety is a team sport",`<p>Every year we hold National Safety Week at Khopoli, including an industrial safety rally. Our aim: <b>zero harm</b>.</p>`)],
+ quiz:[{q:"A coil is being lifted by the crane. Where should you be?",o:["Under it, guiding by hand","Well clear — never under a suspended load","Anywhere, if wearing a helmet"],a:1},{q:"A drawing machine needs cleaning. What comes first?",o:["Clean it while it runs slowly","Ask someone to watch the switch","Lock out and tag out the machine"],a:2},{q:"In the pickling area, what is correct?",o:["Add water to acid","Wear acid gloves, apron and face shield","Goggles are optional"],a:1},{q:"You had a near-miss — nobody was hurt. What do you do?",o:["Report it","Forget it","Mention it only if it happens again"],a:0},{q:"What does PASS stand for?",o:["Push, Aim, Spray, Stop","Pull, Aim, Squeeze, Sweep","Point, Activate, Shake, Spray"],a:1}]},
+
+{n:15,part:4,title:"Who's who",cards:[
+ C("1 / 2","Five employee groups",`<p>Your group decides your working hours, overtime and leave.</p>`+G([["🏭","Shop floor staff","Plant · 12-hour duty"],["🖥","Office staff — plant","Plant · 9-hour duty"],["🏢","Office staff — HO","Head office · 8.5-hour duty"],["🚗","Support staff","HO · office assistants, drivers etc."],["🔧","Blue collar","Plant · 8 hours + overtime"]])),
+ C("2 / 2","Bands and designations",T([["O1–O3","Operators & support — semi-skilled, skilled, highly skilled"],["S1–S3","Supervisors & executives — trainee / jr. executive, executive, sr. executive"],["M1–M4","Managers — assistant, deputy, manager, senior manager"],["G1–G3","General management — AGM, DGM, GM / Sr. GM"],["TM2–TM6","Top management — VP, President, CXO, Directors, Managing Director"]])+`<p>Your band is on your appointment letter. It also decides your notice period.</p>`)],
+ quiz:[{q:"How long is a shop floor staff duty?",o:["8 hours","9 hours","12 hours"],a:2}]},
+
+{n:16,part:4,title:"Attendance and timings",need:3,cards:[
+ C("1 / 6","Punch in, punch out",G([["👆","Biometric","Punch in when you arrive and out when you leave, every day"],["📝","Missed a punch?","Fill the Extra Duty Form (113)"],["🙋","Your responsibility","HR can help, but your attendance record is yours to keep right"]])),
+ C("2 / 6","Working hours at a glance",T([["Shop floor staff","7 am – 7 pm · 12 h"],["Office staff — plant","9 am – 6 pm · 9 h"],["Office staff — HO","In 9:30–10:30, then 8.5 h"],["Blue collar","Shift-based, 8 hours per shift plus overtime"]])),
+ C("3 / 6","Head office",T([["Time in","Any time between 9:30 and 10:30 am"],["Time out","After completing 8.5 hours"],["Late marks","2 late marks of up to 15 min allowed a month; from the 3rd, half-day"],["Half-day","Minimum 5 hours, with written approval of your reporting manager"],["Short hours","3 days in a row of short hours = a half-day"],["Lunch","30 minutes"],["Weekly off","Paid only if you work at least 3 days that week"]])),
+ C("4 / 6","Plant — office staff",T([["Timings","9:00 am – 6:00 pm, minimum 9 hours for a full day"],["Half-day","Minimum 5 hours, written approval of your reporting manager"],["Late grace","15 minutes, maximum 3 times a month; from the 3rd late mark, half-day"],["Lunch","45 minutes"],["Overtime","Not applicable. Working an off day / holiday, or 6+ extra hours = 1 comp-off (CO+) in the same month"],["Early leave","2½ hours early, once a month, with a reliever and Plant Manager approval (gate pass)"]])),
+ C("5 / 6","Plant — shop floor staff",T([["Timings","7:00 am – 7:00 pm, minimum 12 hours for a full day"],["Half-day","Minimum 7 hours in the shift, with written approval"],["Late grace","15 minutes, maximum 3 times a month; from the 3rd late mark, half-day"],["Lunch","45 minutes"],["Off-day work","All hours worked on an off day count as overtime"],["Early leave","2½ hours early, once a month, with reliever and Plant Manager approval"],["Leave / absence","Always take prior approval from your reporting manager"]])),
+ C("6 / 6","Plant — blue collar",T([["Duty","Minimum 8 hours within the shift = 1 day's pay"],["Breaks","30-minute lunch + two 10-minute tea breaks per shift"],["Late grace","15 minutes, maximum 3 times a month"],["Overtime","Over 8 hours in the shift, or any hours on an off day"]])+`<div class="warn">3 days in a row absent without permission = <b>absconding</b>. Absence without prior notice is not allowed more than 2 times in 6 months.</div>`)],
+ quiz:[{q:"You forgot to punch out yesterday. What do you do?",o:["Nothing — HR will fix it","Fill the Extra Duty Form (113)","Punch twice today"],a:1},{q:"What is the head office in-time window?",o:["Exactly 9:00 am","Any time between 9:30 and 10:30 am","Any time before noon"],a:1},{q:"What are shop floor staff timings?",o:["7 am – 7 pm","9 am – 6 pm","10 am – 6:30 pm"],a:0},{q:"A blue-collar worker is absent 3 days in a row without permission. How is it treated?",o:["As paid leave","As absconding","As a half-day"],a:1}]},
+
+{n:17,part:4,title:"Leaves",need:3,cards:[
+ C("1 / 6","Your leave at a glance",`<div class="grid"><div class="stat"><div class="big">20</div><span>privilege leaves (PL) a year — staff</span></div><div class="stat"><div class="big">15</div><span>PL a year — blue collar</span></div><div class="stat"><div class="big">4</div><span>casual leaves (CL) a year — staff only</span></div><div class="stat"><div class="big">CO+</div><span>comp-off for working an off day — office staff</span></div></div><p>PL is earned based on days present (work from home and outdoor duty count). Leave is credited every 1 January and 1 July.</p>`),
+ C("2 / 6","Privilege leave (PL)",T([["Per application","Minimum 1, maximum 10 days"],["Per month","Maximum 10 days"],["Carry forward","Up to 30 PL can stay outstanding at each fresh credit"],["Apply","7 days before, on leave form 112"],["Mixing","PL and CL cannot be taken together"]])),
+ C("3 / 6","Casual leave (CL)",T([["Entitlement","4 a year — 2 credited on 1 Jan, 2 on 1 July"],["Per application","1 day only; maximum 1 a month"],["Carry forward","No — unused CL lapses at year end"],["Who","All staff; not applicable for blue collar"],["Form","Leave form 112"]])),
+ C("4 / 6","Comp-off and outdoor duty",G([["🔄","Comp-off (CO+)","Office staff (HO + plant). Earned when you work on a weekly off or public holiday because the company or a customer needs it. Fill Extra Duty Form 113 within 2 days. Use within 30 days, with a reliever and approval."],["🚚","Outdoor duty (OD)","Company work away from your base location. Apply 1 day before or after, on Extra Duty Form 113. All staff segments."]])),
+ C("5 / 6","The sandwich rule",`<p>Weekly offs and holidays <b>between two leave days</b> count as leave.</p><p><b>Off on Friday only → 1 leave counted</b></p><div class="days"><div class="l">Fri<br>leave</div><div>Sat<br>off</div><div>Sun<br>off</div><div>Mon<br>work</div></div><p><b>Off on Friday and Monday → 4 leaves counted</b></p><div class="days"><div class="l">Fri<br>leave</div><div class="c">Sat<br>counted</div><div class="c">Sun<br>counted</div><div class="l">Mon<br>leave</div></div>`),
+ C("6 / 6","How to apply",`<p><b>No form = no pay.</b> Select the right form every time.</p><ol class="steps"><li><b>Inform your reporting manager</b><small>and get their approval first</small></li><li><b>Fill the right form</b><small>Leave form 112 or Extra Duty form 113</small></li><li><b>Get it signed by your reporting manager</b><small>HR will not accept it without the signature</small></li><li><b>Submit to HR</b><small>HR is there to help you with the process</small></li></ol>`)],
+ quiz:[{q:"How many days in advance should you apply for PL?",o:["Same day","7 days","30 days"],a:1},{q:"You take leave on Friday and Monday. How many leaves are counted?",o:["2","3","4"],a:2},{q:"What happens to unused CL at the end of the year?",o:["It lapses","It is carried forward","It is paid out"],a:0},{q:"What must happen before you submit a leave form to HR?",o:["Nothing","Your reporting manager approves and signs it","A colleague signs it"],a:1}]},
+
+{n:18,part:4,title:"Your probation",cards:[
+ C("1 / 2","Six months to settle in",`<p>Your first <b>6 months</b> are your probation — a chance for both sides to check the fit with the culture and the job, and to help you perform fast.</p><p>At each review your manager and HR give you written feedback (forms 107–110). You acknowledge it and work on the inputs. Disciplinary issues are acted on immediately.</p><div class="pass"><span>Day 0 · You join</span><em>→</em><span>Day 30 · 1st review</span><em>→</em><span>Day 90 · 2nd review</span><em>→</em><span>Day 180 · Final review</span></div>`),
+ C("2 / 2","What decides your confirmation",G([["⏰","Attendance & punctuality","Frequent absence, late marks or long leaves count against you"],["💬","Communication","Stay in close touch with your reporting manager on work, leave and admin"],["✅","Process compliance","Follow the standard method and the forms"],["🎯","Command over work","How well you have learnt your job"],["🙋","Taking charge","Willingness to take responsibility"],["📈","Visible progress","Show steady improvement"]])+`<p>Possible outcomes: <b>confirmation · extension of probation · termination.</b></p>`)],
+ quiz:[{q:"How long is the probation period?",o:["3 months","6 months","1 year"],a:1},{q:"When are probation reviews held?",o:["Day 30, 90 and 180","Only at the end","Every week"],a:0}]},
+
+{n:19,part:4,title:"Keep learning",cards:[
+ C("1 / 1","A learning organisation",G([["📝","Ask for training","Want a course or training? Fill the Training Request Form."],["🧑‍🏫","Teach others","Train your team or other teams — trainer hours earn extra points at your review."],["🚀","Learn every day","Learn continuously and drive results in your work."]]))],
+ quiz:[]},
+
+{n:20,part:5,title:"If you leave one day",cards:[
+ C("1 / 2","Leaving the right way",`<p>We hope you grow here for a long time. But if you decide to move on, here is how to leave with respect and dignity.</p><ol class="steps"><li><b>Resign in writing</b><small>A signed letter to your reporting manager / department head: name, role, expected last day</small></li><li><b>Review & confirmation</b><small>Your manager and management review; your last working day is confirmed on email</small></li><li><b>Notice period & handover</b><small>Most bands: 15 days during probation, 1 month after confirmation. Senior roles longer — see your appointment letter.</small></li><li><b>Last working day</b><small>Return all assets, get the No Dues form signed by every department, exit interview with HR</small></li><li><b>Full & final settlement</b><small>HR computes and shares it for your approval; relieving and experience letters follow — 30 to 45 days</small></li></ol>`),
+ C("2 / 2","What we expect",`<div class="two"><div class="good"><b>✓ Do</b><ul><li>Hand over fully, in good faith, using company templates</li><li>Train the colleague taking over</li><li>Return every asset on your last day</li></ul></div><div class="warn"><b>✕ Don't</b><ul><li>Resign orally or simply stop coming (absconding)</li><li>Take leave during notice, except real emergencies</li><li>Copy or leak company data</li><li>Talk negatively or instigate colleagues</li></ul></div></div><div class="note">If leave or handover rules are not followed, your last working day will be extended.</div>`)],
+ quiz:[]},
+
+{n:21,part:5,title:"Life@Syscon",cards:[
+ C("1 / 1","We celebrate together",G([["🪔","Diwali",""],["🎨","Holi",""],["🎄","Christmas",""],["🙏","Bhoomi Puja","Puja with the whole team"],["👩","Women's Day","Health & Safety Awareness Programme"],["🎯","Business Aspiration Meeting",""],["🏆","Exhibitions",""]])+`<p><b>Welcome to the team. We're glad you're here.</b></p>`)],
+ quiz:[]}
+];
+
+/* ---------- STATE ---------- */
+const KEY="syscon_induction_v1";
+const store={get(){try{return localStorage.getItem(KEY)}catch(e){return null}},set(v){try{localStorage.setItem(KEY,v)}catch(e){}},del(){try{localStorage.removeItem(KEY)}catch(e){}}};
+let S=JSON.parse(store.get()||"null")||{name:"",code:"",done:{},cur:0};
+const save=()=>store.set(JSON.stringify(S));
+const $=id=>document.getElementById(id);
+let quizState={};          // current module answers
+const total=MODULES.length;
+const doneCount=()=>Object.keys(S.done).length;
+
+/* ---------- RENDER ---------- */
+function renderNav(){
+  let h='',last=-1;
+  MODULES.forEach((m,i)=>{
+    if(m.part!==last){h+=`<div class="part">Part ${m.part+1} · ${PARTS[m.part]}</div>`;last=m.part}
+    const d=S.done[m.n];
+    h+=`<a class="${i===S.cur&&S.cur!=='cert'?'cur':''}" onclick="go(${i})"><span class="st">${d?'✅':'○'}</span><span>${m.n}. ${m.title}</span>${m.must?'<span class="mp">MUST PASS</span>':''}</a>`;
+  });
+  h+=`<div class="part">Finish</div><a class="${S.cur==='cert'?'cur':''}" onclick="go('cert')"><span class="st">${doneCount()===total?'🎓':'🔒'}</span><span>Acknowledgement & certificate</span></a>`;
+  $('side').innerHTML=h;
+  const pct=Math.round(doneCount()/total*100);
+  $('barFill').style.width=pct+'%';
+  $('barTxt').textContent=`${doneCount()} of ${total} modules · ${pct}%`;
+}
+function go(i){S.cur=i;save();quizState={};$('side').classList.remove('open');render();window.scrollTo(0,0)}
+
+function render(){
+  renderNav();
+  if(!S.name||!S.token){return renderWelcome()}
+  if(S.cur==='cert')return renderCert();
+  renderModule(MODULES[S.cur]);
+}
+
+let wmode='start';
+function setMode(m){wmode=m;renderWelcome()}
+function renderWelcome(){
+  if(S.needResume)wmode='resume';
+  const resume=wmode==='resume';
+  $('main').innerHTML=`<div class="welcome">
+  <div class="kicker">New joiner induction</div><h1>Welcome to Syscon Wires.</h1>
+  <p>Systematic Wires Pvt. Ltd. · Khopoli works · Head office, Lower Parel</p>
+  <p>This is our self-paced induction. Work through the <b>21 modules in order</b>: watch the two Cultural Alignment videos first, then read each module and answer its quick check. Modules marked <b>MUST PASS</b> need every answer right. You can stop any time — your progress is saved. HR can see your name, employee code and which modules you have completed.</p>
+  ${S.needResume?'<div class="note">Your session ended. Enter your employee code and PIN to carry on.</div>':''}
+  <div style="display:flex;gap:8px;margin:12px 0"><button class="btn ${resume?'sec':''}" onclick="setMode('start')">I'm new here</button><button class="btn ${resume?'':'sec'}" onclick="setMode('resume')">Resume my progress</button></div>
+  ${resume?'':'<label>Your full name</label><input id="nm" autocomplete="name" maxlength="80">'}
+  <label>Employee code</label><input id="ec" autocomplete="off" maxlength="20">
+  <label>${resume?'Your 4-digit PIN':'Choose a 4-digit PIN <small>(you need it to resume on another phone or computer)</small>'}</label>
+  <input id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off">
+  <div id="werr" style="color:var(--bad);font-weight:600;margin:-6px 0 10px"></div>
+  <button class="btn" id="go" onclick="enter()">${resume?'Resume':'Start induction'}</button></div>`;
+}
+async function enter(){
+  const resume=wmode==='resume';
+  const name=resume?'':$('nm').value.trim(),code=$('ec').value.trim(),pin=$('pin').value.trim();
+  const fail=m=>{$('werr').textContent=m;$('go').disabled=false};
+  if(!resume&&!name)return fail('Please enter your name.');
+  if(!code)return fail('Please enter your employee code.');
+  if(!/^\d{4}$/.test(pin))return fail('PIN must be exactly 4 digits.');
+  $('go').disabled=true;$('werr').textContent='';
+  try{
+    const r=await api(resume?'/api/resume':'/api/register',resume?{code,pin}:{name,code,pin});
+    if(!r.ok)return fail(r.j.error||'Something went wrong. Please try again.');
+    S={name:'',code:'',done:{},cur:0,token:r.j.token};applyServer(r.j);
+    const first=MODULES.findIndex(m=>!S.done[m.n]);S.cur=first<0?'cert':first;save();render();syncRemote();
+  }catch(e){fail('Cannot reach the server. Check your internet and try again.')}
+}
+
+function renderModule(m){
+  const idx=MODULES.indexOf(m);
+  let h=`<div class="kicker">Part ${m.part+1} · ${PARTS[m.part]} · Module ${m.n} of ${total}${m.must?' · MUST PASS':''}</div><h1>${m.title}</h1>`;
+  if(m.video){
+    h+=`<div class="card"><p>${m.intro}</p><p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="https://youtu.be/${m.video}">▶ Watch the video on YouTube</a></p>
+    <p style="font-size:13px;color:var(--mut)">It opens in a new tab (youtu.be/${m.video}). Come back here when you have watched it to the end, then tick the box below.</p>
+    <label class="chk"><input type="checkbox" id="vchk" ${S.done[m.n]?'checked disabled':''} onchange="$('vbtn').disabled=!this.checked"> I have watched the full video.</label>
+    <div style="margin-top:12px"><button class="btn" id="vbtn" ${S.done[m.n]?'disabled':'disabled'} onclick="finish(${m.n})">${S.done[m.n]?'Completed ✓':'Mark complete'}</button></div></div>`;
+  }else{
+    m.cards.forEach(c=>{h+=`<div class="card"><div class="sub">${c.sub}</div><h2>${c.h}</h2>${c.body}</div>`});
+    if(m.quiz.length){
+      const rule=m.need?`Get ${m.need} of ${m.quiz.length} right to pass.`:'Every answer must be right to pass.';
+      h+=`<div class="card quiz"><h2>Quick check</h2><p class="sub">${rule}</p><div id="qz"></div><button class="btn" id="chk" onclick="checkQuiz(${idx})">Check answers</button><div class="res" id="res"></div></div>`;
+    }else{
+      h+=`<div class="card"><button class="btn" id="vbtn" onclick="finish(${m.n})" ${S.done[m.n]?'disabled':''}>${S.done[m.n]?'Completed ✓':'Mark module complete'}</button></div>`;
+    }
+  }
+  const prev=idx>0?`<button class="btn sec" onclick="go(${idx-1})">← Previous</button>`:'<span></span>';
+  const nxt=idx<total-1?`<button class="btn sec" onclick="go(${idx+1})">Next →</button>`:`<button class="btn sec" onclick="go('cert')">Finish →</button>`;
+  h+=`<div class="foot">${prev}${nxt}</div>`;
+  $('main').innerHTML=h;
+  if(m.quiz&&m.quiz.length)drawQuiz(m);
+}
+
+function drawQuiz(m,reveal){
+  const L="ABC";
+  $('qz').innerHTML=m.quiz.map((q,qi)=>`<div class="q"><p>${qi+1}. ${q.q}</p>`+q.o.map((o,oi)=>{
+    let cls='opt';
+    if(quizState[qi]===oi)cls+=' sel';
+    if(reveal){if(oi===q.a&&quizState[qi]===oi)cls+=' right';else if(quizState[qi]===oi)cls+=' wrong'}
+    return `<button class="${cls}" onclick="pick(${qi},${oi})">${L[oi]}) ${o}</button>`}).join('')+'</div>').join('');
+}
+function pick(q,o){const m=MODULES[S.cur];quizState[q]=o;drawQuiz(m);$('res').textContent=''}
+
+function checkQuiz(idx){
+  const m=MODULES[idx];
+  if(Object.keys(quizState).length<m.quiz.length){$('res').innerHTML='<span style="color:var(--bad)">Please answer every question first.</span>';return}
+  const right=m.quiz.filter((q,i)=>quizState[i]===q.a).length;
+  const need=m.need||m.quiz.length;
+  drawQuiz(m,true);
+  if(right>=need){
+    $('res').innerHTML=`<span style="color:var(--ok)">✅ ${right} of ${m.quiz.length} right — module passed.</span>`;
+    finish(m.n,true);
+  }else{
+    $('res').innerHTML=`<span style="color:var(--bad)">${right} of ${m.quiz.length} right — you need ${need}. Re-read the module above and try again.</span> <button class="btn sec" style="margin-left:8px" onclick="quizState={};drawQuiz(MODULES[${idx}]);$('res').textContent=''">Try again</button>`;
+  }
+}
+function finish(n,stay){
+  if(!S.done[n]){S.done[n]=new Date().toISOString();save();syncRemote()}
+  renderNav();
+  if(!stay){const i=MODULES.findIndex(m=>m.n===n);render();}
+}
+
+function renderCert(){
+  const all=doneCount()===total;
+  if(!all){
+    const left=MODULES.filter(m=>!S.done[m.n]).map(m=>`<li>${m.n}. ${m.title}</li>`).join('');
+    $('main').innerHTML=`<div class="card"><h1>Almost there</h1><p>Complete all ${total} modules to unlock your acknowledgement and certificate. Still to do:</p><ul>${left}</ul></div>`;return;
+  }
+  const dt=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  $('main').innerHTML=`<div class="card noprint"><h2>Acknowledgement</h2>
+  <p>I have completed all 21 modules. I understand the Syscon values, the ground rules, the safety and quality rules, and the attendance and leave policies, and I will follow them. I will ask my reporting manager whenever I am unsure.</p>
+  <label class="chk"><input type="checkbox" id="ack" onchange="$('pbtn').disabled=!this.checked"> I agree with the acknowledgement above.</label>
+  <p style="margin-top:12px"><button class="btn" id="pbtn" disabled onclick="try{window.print()}catch(e){}$('phint').style.display='block'">Print / save certificate as PDF</button></p>
+  <p id="phint" class="note" style="display:none">If no print window opened, press <b>Ctrl+P</b> (Cmd+P on Mac) and choose Print or Save as PDF.</p>
+  <p style="font-size:13px;color:var(--mut)">Print the certificate, sign it and hand it to HR (hr@sysconwires.com · +91 90041 17298). HR can also see your completion on the tracking dashboard.</p></div>
+  <div class="cert"><div class="kicker">Syscon Wires · Systematic Wires Pvt. Ltd.</div><h1>Induction Completed</h1>
+  <p>This certifies that</p><div class="nm">${esc(S.name)}</div>${S.code?`<div>Employee code: <b>${esc(S.code)}</b></div>`:''}
+  <p>has completed all 21 modules of the New Joiner Induction and acknowledges the Syscon values, ground rules, safety, quality, attendance and leave policies.</p>
+  <div class="mod-list">${MODULES.map(m=>`<span>✓ ${m.n}</span>`).join('')}</div>
+  <p>Date: <b>${dt}</b></p>
+  <div class="sign"><div>Employee signature</div><div>HR signature</div></div></div>
+  <p class="noprint" style="margin-top:20px"><button class="btn sec" onclick="resetAll()">Reset progress on this device</button></p>`;
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function resetAll(){if(confirm('Clear all progress and your name on this device?')){store.del();S={name:"",code:"",done:{},cur:0};render()}}
+
+/* ---------- SERVER SYNC ---------- */
+let syncing=false,syncAgain=false;
+async function api(path,data){
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const j=await r.json().catch(()=>({}));
+  return {ok:r.ok,status:r.status,j};
+}
+function applyServer(j){
+  S.name=j.name;S.code=j.code;S.started=j.started;if(j.completedAt)S.completedAt=j.completedAt;
+  Object.keys(j.done||{}).forEach(k=>{if(!S.done[k])S.done[k]=j.done[k]});
+}
+async function syncRemote(){      // idempotent: sends every finished module, server keeps first time
+  if(!S.token)return;
+  if(syncing){syncAgain=true;return}      // a send is in flight: run once more when it ends
+  syncing=true;
+  try{
+    const r=await api('/api/progress',{token:S.token,modules:Object.keys(S.done).map(Number)});
+    if(r.ok){applyServer(r.j);save()}
+    else if(r.status===401){S.token='';S.needResume=true;save();syncing=false;syncAgain=false;render();return}
+  }catch(e){}
+  syncing=false;
+  if(syncAgain){syncAgain=false;syncRemote()}
+}
+
+$('menuBtn').onclick=()=>$('side').classList.toggle('open');
+render();
+syncRemote();
+</script>
+</body>
+</html>
